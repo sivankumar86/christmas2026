@@ -20,7 +20,7 @@ function App() {
       ornament: '🎄'
     },
     {
-      type: 'header',
+      type: 'family',
       headerText: 'Family',
       heartIcon: '💖',
       familyList: `Our family includes:
@@ -34,6 +34,14 @@ function App() {
       writtenBy: 'Written by Lakhshi Sivakumar',
       quote: 'Christmas is not a date, but a state of heart.',
       author: 'Mary Ellen Chase'
+    },
+    {
+      type: 'dhruvan',
+      name: 'Dhruvan',
+      age: '5 years old',
+      photo: 'PXL_20261223_221711407.MP.jpg', // Will be replaced with actual photo
+      statement: `I am 5 years old. life is very boring. No one wants to play with me & daddy shouts at me . I hate christmas. It is very boring . we get more candy;s in hollowwn.`,
+      signature: 'Done !!'
     },
     {
       type: 'content',
@@ -157,10 +165,10 @@ The Sivakumar Family`,
           </div>
         );
         
-      case 'header':
+      case 'family':
         return (
           <div className="page-content">
-            <div className="header-page-content">
+            <div className="family-page-content">
               <h1 className="family-header">{page.headerText}</h1>
               
               <div className="big-heart-container">
@@ -194,6 +202,46 @@ The Sivakumar Family`,
               <div className="christmas-quote">
                 <div className="quote-text">"{page.quote}"</div>
                 <div className="quote-author">— {page.author}</div>
+              </div>
+            </div>
+          </div>
+        );
+        
+      case 'dhruvan':
+        return (
+          <div className="page-content">
+            <div className="dhruvan-page-content">
+              <div className="dhruvan-photo-container">
+                <div className="photo-frame">
+                  <div className="photo-placeholder">
+                    {/* Image placeholder - replace with actual photo */}
+                    <div className="photo-icon">📸</div>
+                    <div className="photo-label">{page.photo}</div>
+                    <div className="photo-instruction">Add photo from downloads folder</div>
+                  </div>
+                </div>
+                <div className="photo-caption">PXL_20261223_221711407.MP.jpg</div>
+              </div>
+              
+              <div className="dhruvan-name-container">
+                <h2 className="shine-name">{page.name}</h2>
+                <div className="dhruvan-age">{page.age}</div>
+              </div>
+              
+              <div className="dhruvan-statement">
+                <div className="statement-text">
+                  {page.statement.split(' . ').map((sentence, i) => (
+                    <p key={i} className="sentence">
+                      {sentence.trim()}
+                      {i < page.statement.split(' . ').length - 1 ? ' .' : ''}
+                    </p>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="dhruvan-signature">
+                <div className="signature-line"></div>
+                <div className="signature-text">{page.signature}</div>
               </div>
             </div>
           </div>

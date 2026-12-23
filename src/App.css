@@ -999,6 +999,295 @@ kbd {
   }
 }
 
+/* Dhruvan's Page */
+.dhruvan-page-content {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+}
+
+.dhruvan-photo-container {
+  margin-bottom: 30px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.photo-frame {
+  background: white;
+  border: 15px solid var(--christmas-gold);
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.photo-frame::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  border: 3px solid var(--christmas-red);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.photo-placeholder {
+  background: linear-gradient(135deg, rgba(196, 30, 58, 0.1) 0%, rgba(30, 58, 138, 0.1) 100%);
+  padding: 40px;
+  border-radius: 10px;
+  text-align: center;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-icon {
+  font-size: 5rem;
+  margin-bottom: 20px;
+  color: var(--christmas-blue);
+}
+
+.photo-label {
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  color: #666;
+  margin-bottom: 10px;
+  word-break: break-all;
+  background: white;
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: 1px solid #ddd;
+}
+
+.photo-instruction {
+  color: var(--christmas-green);
+  font-size: 1.1rem;
+  font-weight: 500;
+  margin-top: 10px;
+}
+
+.photo-caption {
+  text-align: center;
+  color: #666;
+  font-style: italic;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+/* Dhruvan's Name in Shine Letters */
+.dhruvan-name-container {
+  margin: 30px 0;
+  text-align: center;
+}
+
+.shine-name {
+  font-family: 'Brush Script MT', cursive;
+  font-size: 4.5rem;
+  color: var(--christmas-gold);
+  margin-bottom: 10px;
+  text-shadow: 
+    2px 2px 4px rgba(0, 0, 0, 0.3),
+    0 0 20px rgba(255, 215, 0, 0.5);
+  animation: nameShine 3s ease-in-out infinite alternate;
+  position: relative;
+  display: inline-block;
+  padding: 0 20px;
+}
+
+@keyframes nameShine {
+  0% {
+    text-shadow: 
+      2px 2px 4px rgba(0, 0, 0, 0.3),
+      0 0 10px rgba(255, 215, 0, 0.3);
+    transform: scale(1);
+  }
+  100% {
+    text-shadow: 
+      3px 3px 6px rgba(0, 0, 0, 0.4),
+      0 0 30px rgba(255, 215, 0, 0.8),
+      0 0 40px rgba(255, 215, 0, 0.6);
+    transform: scale(1.05);
+  }
+}
+
+.shine-name::before,
+.shine-name::after {
+  content: '✨';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  animation: twinkle 2s infinite;
+}
+
+.shine-name::before {
+  left: -10px;
+}
+
+.shine-name::after {
+  right: -10px;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.5;
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.2);
+  }
+}
+
+.dhruvan-age {
+  font-size: 1.8rem;
+  color: var(--christmas-red);
+  font-weight: 500;
+  position: relative;
+  display: inline-block;
+  padding: 5px 15px;
+  background: rgba(218, 165, 32, 0.1);
+  border-radius: 10px;
+  margin-top: 5px;
+}
+
+/* Dhruvan's Statement */
+.dhruvan-statement {
+  margin: 30px 0;
+  padding: 30px;
+  background: linear-gradient(135deg, rgba(255, 228, 225, 0.9) 0%, rgba(255, 240, 245, 0.9) 100%);
+  border-radius: 20px;
+  border: 3px solid var(--christmas-red);
+  max-width: 600px;
+  position: relative;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.dhruvan-statement::before {
+  content: '💬';
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 2.5rem;
+  background: white;
+  padding: 5px 15px;
+  border-radius: 50%;
+  border: 3px solid var(--christmas-red);
+}
+
+.statement-text {
+  font-size: 1.4rem;
+  line-height: 1.6;
+  color: #333;
+}
+
+.sentence {
+  margin-bottom: 15px;
+  padding-left: 20px;
+  position: relative;
+}
+
+.sentence::before {
+  content: '🎯';
+  position: absolute;
+  left: -10px;
+  opacity: 0.6;
+}
+
+.sentence:nth-child(1)::before { content: '👦'; }
+.sentence:nth-child(2)::before { content: '😴'; }
+.sentence:nth-child(3)::before { content: '😔'; }
+.sentence:nth-child(4)::before { content: '🎄'; }
+.sentence:nth-child(5)::before { content: '🍬'; }
+
+/* Signature */
+.dhruvan-signature {
+  margin-top: 40px;
+  text-align: center;
+  position: relative;
+}
+
+.signature-line {
+  width: 200px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--christmas-gold), transparent);
+  margin: 0 auto 10px;
+}
+
+.signature-text {
+  font-family: 'Brush Script MT', cursive;
+  font-size: 2.5rem;
+  color: var(--christmas-green);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+  animation: signatureFloat 4s ease-in-out infinite;
+}
+
+@keyframes signatureFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-5px) rotate(2deg);
+  }
+  75% {
+    transform: translateY(5px) rotate(-2deg);
+  }
+}
+
+/* Responsive adjustments for Dhruvan page */
+@media (max-width: 768px) {
+  .shine-name {
+    font-size: 3.5rem;
+  }
+  
+  .dhruvan-statement {
+    padding: 20px;
+  }
+  
+  .statement-text {
+    font-size: 1.2rem;
+  }
+  
+  .photo-placeholder {
+    min-height: 200px;
+    padding: 20px;
+  }
+  
+  .photo-icon {
+    font-size: 3rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .shine-name {
+    font-size: 2.8rem;
+  }
+  
+  .dhruvan-age {
+    font-size: 1.4rem;
+  }
+  
+  .dhruvan-statement {
+    padding: 15px;
+  }
+  
+  .statement-text {
+    font-size: 1.1rem;
+  }
+  
+  .signature-text {
+    font-size: 2rem;
+  }
+}
 /* Print Styles */
 @media print {
   .snow-background,
