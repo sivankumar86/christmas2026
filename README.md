@@ -69,10 +69,10 @@ npm run deploy
 ## 📁 Project Structure
 
 ```
-welcome-project/
+christmas2026/
 ├── src/
-│   ├── App.jsx           # Main application component
-│   ├── App.css           # Main styles
+│   ├── App.jsx           # Main Christmas application component
+│   ├── App.css           # Festive Christmas styles
 │   ├── main.jsx          # Application entry point
 │   └── index.css         # Global styles
 ├── public/               # Static assets
