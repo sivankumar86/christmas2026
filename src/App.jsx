@@ -3,13 +3,14 @@ import './App.css';
 
 function App() {
   const [currentPage, setCurrentPage] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true); // Changed to true for default ON
   const [showSnow, setShowSnow] = useState(true);
   const [isTurning, setIsTurning] = useState(false);
-  const [bookState, setBookState] = useState('closed'); // closed, opening, open
+  const [bookState, setBookState] = useState('closed');
+  const [audioContextStarted, setAudioContextStarted] = useState(false);
   const audioRef = useRef(null);
   
-  const totalPages = 6;
+  const totalPages = 7;
   
   const pages = [
     {
@@ -39,7 +40,7 @@ function App() {
       type: 'dhruvan',
       name: 'Dhruvan',
       age: '5 years old',
-      photo: 'PXL_20261223_221711407.MP.jpg', // Will be replaced with actual photo
+      photo: 'PXL_20261223_221711407.MP.jpg',
       statement: `I am 5 years old. life is very boring. No one wants to play with me & daddy shouts at me . I hate christmas. It is very boring . we get more candy;s in hollowwn.`,
       signature: 'Done !!'
     },
@@ -102,8 +103,107 @@ The Sivakumar Family`,
       setTimeout(() => {
         setBookState('open');
         setCurrentPage(1); // Open to first page after cover
+        
+        // Start music when book opens
+        startMusic();
       }, 1000);
     }
+  };
+
+  const startMusic = () => {
+    if (!audioRef.current) {
+      // Christmas music - using a reliable source
+      audioRef.current = new Audio('https://assets.mixkit.co/music/preview/mixkit-jingle-bells-311.mp3');
+      audioRef.current.loop = true;
+      audioRef.current.volume = 0.5;
+      audioRef.current.preload = 'auto';
+      
+      // Create audio context for better browser compatibility
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) {
+        const audioContext = new AudioContext();
+        const source = audioContext.createMediaElementSource(audioRef.current);
+        source.connect(audioContext.destination);
+      }
+    }
+    
+    // Try to play with user interaction context
+    const playPromise = audioRef.current.play();
+    
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        setIsPlaying(true);
+        console.log('Music started automatically');
+      }).catch(error => {
+        console.log('Auto-play prevented:', error);
+        // Show instruction for user interaction
+        showAudioInstructions();
+      });
+    }
+  };
+
+  const showAudioInstructions = () => {
+    const instruction = document.createElement('div');
+    instruction.className = 'audio-permission-help';
+    instruction.innerHTML = `
+      <h4>🎵 Enable Christmas Music</h4>
+      <p>Click the music button below to start Jingle Bells!</p>
+      <p><small>Some browsers require user interaction first</small></p>
+    `;
+    document.body.appendChild(instruction);
+    
+    setTimeout(() => {
+      if (document.body.contains(instruction)) {
+        document.body.removeChild(instruction);
+      }
+    }, 5000);
+  };
+
+  const toggleMusic = () => {
+    if (!audioRef.current) {
+      startMusic();
+      return;
+    }
+    
+    if (isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    } else {
+      audioRef.current.play().then(() => {
+        setIsPlaying(true);
+      }).catch(error => {
+        console.log('Play failed:', error);
+        // Create visible play button
+        const playBtn = document.createElement('button');
+        playBtn.textContent = '🎵 Click to Play Christmas Music';
+        playBtn.style.cssText = `
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          padding: 20px 30px;
+          font-size: 1.2rem;
+          background: var(--christmas-red);
+          color: white;
+          border: none;
+          border-radius: 20px;
+          cursor: pointer;
+          z-index: 9999;
+          box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        `;
+        playBtn.onclick = () => {
+          audioRef.current.play().then(() => {
+            setIsPlaying(true);
+            document.body.removeChild(playBtn);
+          });
+        };
+        document.body.appendChild(playBtn);
+      });
+    }
+  };
+
+  const toggleSnow = () => {
+    setShowSnow(!showSnow);
   };
 
   const turnPage = (direction) => {
@@ -126,28 +226,7 @@ The Sivakumar Family`,
     }
   };
 
-  const toggleMusic = () => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio('https://assets.mixkit.co/music/preview/mixkit-christmas-bells-295.mp3');
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.3;
-    }
-    
-    if (isPlaying) {
-      audioRef.current.pause();
-    } else {
-      audioRef.current.play().catch(e => {
-        console.log('Music play failed:', e);
-        alert('Christmas bells would play here! 🎵');
-      });
-    }
-    setIsPlaying(!isPlaying);
-  };
-
-  const toggleSnow = () => {
-    setShowSnow(!showSnow);
-  };
-
+  // Render functions remain the same as before
   const renderPageContent = (page) => {
     switch(page.type) {
       case 'cover':
@@ -214,7 +293,6 @@ The Sivakumar Family`,
               <div className="dhruvan-photo-container">
                 <div className="photo-frame">
                   <div className="photo-placeholder">
-                    {/* Image placeholder - replace with actual photo */}
                     <div className="photo-icon">📸</div>
                     <div className="photo-label">{page.photo}</div>
                     <div className="photo-instruction">Add photo from downloads folder</div>
@@ -315,8 +393,19 @@ The Sivakumar Family`,
     };
   }, []);
 
+  // Audio status indicator
+  const AudioStatus = () => (
+    <div className={`audio-status ${isPlaying ? 'playing' : ''}`}>
+      <span className="audio-icon">{isPlaying ? '🔊' : '🔇'}</span>
+      <span>{isPlaying ? 'Jingle Bells Playing' : 'Music Paused'}</span>
+    </div>
+  );
+
   return (
     <div className="app">
+      {/* Audio Status */}
+      {bookState === 'open' && <AudioStatus />}
+
       {/* Snow Background */}
       {showSnow && (
         <div className="snow-background">
@@ -347,7 +436,7 @@ The Sivakumar Family`,
           className={`book-container ${bookState} ${isTurning ? 'turning' : ''}`}
           onClick={bookState === 'closed' ? openBook : undefined}
         >
-          {/* Book Spine - Visible when closed */}
+          {/* Book Spine */}
           <div className="book-spine">
             <div className="spine-text">Christmas 2026</div>
             <div className="spine-decor">🎄</div>
@@ -435,8 +524,8 @@ The Sivakumar Family`,
                 className={`action-btn music-btn ${isPlaying ? 'playing' : ''}`}
                 onClick={toggleMusic}
               >
-                <span className="btn-icon">🎵</span>
-                <span className="btn-text">{isPlaying ? 'Music On' : 'Music Off'}</span>
+                <span className="btn-icon">{isPlaying ? '🔊' : '🔇'}</span>
+                <span className="btn-text">{isPlaying ? 'Music ON' : 'Music OFF'}</span>
               </button>
               
               <button 
@@ -444,7 +533,7 @@ The Sivakumar Family`,
                 onClick={toggleSnow}
               >
                 <span className="btn-icon">❄️</span>
-                <span className="btn-text">{showSnow ? 'Snow On' : 'Snow Off'}</span>
+                <span className="btn-text">{showSnow ? 'Snow ON' : 'Snow OFF'}</span>
               </button>
               
               <button 
@@ -464,6 +553,7 @@ The Sivakumar Family`,
         {bookState === 'closed' ? (
           <div className="open-instructions">
             <p>📖 <strong>Click the book</strong> or press <kbd>Space</kbd> to open</p>
+            <p className="music-hint">🎵 Christmas music will play automatically</p>
           </div>
         ) : (
           <div className="reading-instructions">

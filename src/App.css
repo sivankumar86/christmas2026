@@ -1,716 +1,221 @@
-/* Real Book Opening Experience */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  /* Christmas Colors */
-  --christmas-red: #c41e3a;
-  --christmas-green: #2e8b57;
-  --christmas-gold: #daa520;
-  --christmas-blue: #1e3a8a;
-  --paper-cream: #f5f1e8;
-  --paper-white: #fffaf0;
-  --book-brown: #8b4513;
-  --book-dark: #654321;
-  --shadow-dark: rgba(0, 0, 0, 0.5);
-  --shadow-light: rgba(255, 255, 255, 0.1);
-  
-  /* Transitions */
-  --book-open-duration: 1s;
-  --page-turn-duration: 0.5s;
-  --transition-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-body {
-  font-family: 'Georgia', 'Times New Roman', serif;
-  background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
-  color: #333;
-  min-height: 100vh;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.app {
-  width: 100vw;
-  height: 100vh;
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  perspective: 1500px;
-}
-
-/* Snow Background */
-.snow-background {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.snow-particle {
-  position: absolute;
-  color: white;
-  font-size: 1.2rem;
-  opacity: 0.7;
-  animation: snowFall linear infinite;
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
-}
-
-@keyframes snowFall {
-  0% {
-    transform: translateY(-100px) translateX(0) rotate(0deg);
-    opacity: 0;
-  }
-  10% {
-    opacity: 1;
-  }
-  90% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(100vh) translateX(20px) rotate(360deg);
-    opacity: 0;
-  }
-}
-
-/* Bookshelf Environment */
-.bookshelf {
-  position: absolute;
-  bottom: 20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 800px;
-  height: 200px;
-  z-index: 1;
-}
-
-.shelf {
-  position: absolute;
-  bottom: 0;
-  width: 100%;
-  height: 20px;
-  background: var(--book-brown);
-  border-radius: 10px 10px 0 0;
-  box-shadow: 
-    0 -10px 20px var(--shadow-dark),
-    inset 0 5px 10px rgba(0, 0, 0, 0.3);
-}
-
-/* Book Environment */
-.book-environment {
-  position: relative;
-  z-index: 10;
-  transform-style: preserve-3d;
-}
-
+/* Big Book - Full Height Coverage */
 .book-container {
-  width: 600px;
-  height: 450px;
+  width: 700px;
+  height: 85vh; /* Fill most of screen */
+  min-height: 700px;
+  max-height: 850px;
   position: relative;
   transform-style: preserve-3d;
   transform-origin: left center;
   cursor: pointer;
   transition: transform var(--book-open-duration) var(--transition-smooth);
+  margin: 20px auto;
 }
 
-/* Closed Book State */
-.book-container.closed {
-  transform: rotateY(0deg) translateZ(0);
-}
-
-.book-container.opening {
-  transform: rotateY(-30deg) translateZ(0);
-}
-
-.book-container.open {
-  transform: rotateY(-60deg) translateZ(0);
-}
-
-.book-container.turning {
-  animation: bookShake 0.5s ease;
-}
-
-@keyframes bookShake {
-  0%, 100% { transform: rotateY(-60deg) translateZ(0); }
-  25% { transform: rotateY(-58deg) translateZ(0); }
-  75% { transform: rotateY(-62deg) translateZ(0); }
-}
-
-/* Book Spine */
+/* Make everything inside bigger */
 .book-spine {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 40px;
-  height: 100%;
-  background: linear-gradient(90deg, var(--book-dark) 0%, var(--book-brown) 100%);
-  transform: rotateY(90deg) translateZ(-20px);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  border-radius: 5px 0 0 5px;
+  width: 50px;
+  padding: 30px;
 }
 
 .spine-text {
-  color: var(--christmas-gold);
-  font-family: 'Playfair Display', serif;
-  font-size: 1.5rem;
-  writing-mode: vertical-rl;
-  text-orientation: mixed;
-  transform: rotate(180deg);
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-  margin-bottom: 20px;
+  font-size: 1.8rem;
 }
 
 .spine-decor {
-  font-size: 2rem;
-  color: var(--christmas-gold);
-  transform: rotate(-90deg);
+  font-size: 2.5rem;
 }
 
-/* Book Covers */
-.book-covers {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-}
-
-.front-cover {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(135deg, var(--christmas-red) 0%, var(--christmas-green) 100%);
-  border: 15px solid var(--christmas-gold);
-  border-radius: 10px 5px 5px 10px;
-  box-shadow: 
-    10px 10px 30px var(--shadow-dark),
-    inset 0 0 50px rgba(255, 255, 255, 0.1);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
-
+.front-cover,
 .back-cover {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: var(--book-brown);
-  border: 15px solid var(--book-dark);
-  border-radius: 5px 10px 10px 5px;
-  transform: rotateY(180deg) translateZ(0);
-  box-shadow: 
-    -10px 10px 30px var(--shadow-dark),
-    inset 0 0 50px rgba(0, 0, 0, 0.3);
-}
-
-/* Cover Content */
-.cover-front-page {
-  padding: 40px;
-  text-align: center;
-  color: white;
+  border-width: 20px;
 }
 
 .book-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.8rem;
-  font-weight: 700;
-  margin-bottom: 20px;
-  text-shadow: 3px 3px 6px var(--shadow-dark);
-  line-height: 1.2;
+  font-size: 3.2rem;
 }
 
 .book-year {
-  font-family: 'Brush Script MT', cursive;
-  font-size: 4rem;
-  color: var(--christmas-gold);
-  margin: 20px 0;
-  text-shadow: 2px 2px 4px var(--shadow-dark);
-  animation: yearGlow 2s ease-in-out infinite alternate;
-}
-
-@keyframes yearGlow {
-  from {
-    text-shadow: 
-      0 0 10px var(--christmas-gold),
-      0 0 20px var(--christmas-gold);
-  }
-  to {
-    text-shadow: 
-      0 0 20px #ffd700,
-      0 0 30px #ffd700,
-      0 0 40px #ffd700;
-  }
+  font-size: 4.5rem;
 }
 
 .book-subtitle {
-  font-size: 1.5rem;
-  margin: 30px 0;
-  opacity: 0.9;
-  font-style: italic;
+  font-size: 1.8rem;
 }
 
 .cover-ornament {
-  font-size: 5rem;
-  margin: 30px 0;
-  animation: float 3s ease-in-out infinite;
+  font-size: 6rem;
 }
 
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(10deg);
-  }
-}
-
-.open-prompt {
-  position: absolute;
-  bottom: 30px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  font-size: 1.3rem;
-  color: var(--christmas-gold);
-  animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
-}
-
-/* Open Book Layout */
-.open-book {
-  position: absolute;
-  width: 200%;
-  height: 100%;
-  left: -100%;
-  display: flex;
-  transform-style: preserve-3d;
-}
-
-/* Left and Right Pages */
+/* Bigger pages */
 .left-page,
 .right-page {
   width: 50%;
   height: 100%;
-  background: var(--paper-cream);
-  padding: 40px;
-  position: relative;
-  box-shadow: 
-    inset 0 0 30px rgba(0, 0, 0, 0.1),
-    0 5px 15px rgba(0, 0, 0, 0.1);
-  overflow: hidden;
+  padding: 50px;
+  overflow-y: auto;
 }
 
-.left-page {
-  border-right: 1px solid rgba(139, 69, 19, 0.3);
-  border-radius: 5px 0 0 5px;
-  transform-origin: right center;
-}
-
-.right-page {
-  border-left: 1px solid rgba(139, 69, 19, 0.3);
-  border-radius: 0 5px 5px 0;
-  transform-origin: left center;
-}
-
-/* Page Content */
-.page-content {
-  width: 100%;
-  height: 100%;
-  position: relative;
-}
-
-/* Header Page - Family Layout */
+/* Bigger family page */
 .family-header {
-  font-family: 'Playfair Display', serif;
-  font-size: 3.5rem;
-  color: var(--christmas-red);
-  text-align: center;
-  margin-bottom: 30px;
-  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-  letter-spacing: 2px;
-  position: relative;
+  font-size: 4rem;
 }
 
 .family-header::before,
 .family-header::after {
-  content: '🎄';
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 2rem;
-  opacity: 0.7;
-}
-
-.family-header::before {
-  left: 50px;
-}
-
-.family-header::after {
-  right: 50px;
-}
-
-/* Big Shine Heart */
-.big-heart-container {
-  position: relative;
-  margin: 20px 0 40px;
-  display: flex;
-  justify-content: center;
+  font-size: 2.5rem;
 }
 
 .big-shine-heart {
-  font-size: 10rem;
-  position: relative;
-  z-index: 2;
-  animation: heartBeat 2s ease-in-out infinite, heartShine 3s ease-in-out infinite;
-  filter: drop-shadow(0 0 10px rgba(255, 105, 180, 0.5));
-}
-
-@keyframes heartBeat {
-  0%, 100% {
-    transform: scale(1);
-  }
-  25% {
-    transform: scale(1.1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-  75% {
-    transform: scale(1.08);
-  }
-}
-
-@keyframes heartShine {
-  0%, 100% {
-    filter: drop-shadow(0 0 10px rgba(255, 105, 180, 0.5));
-  }
-  50% {
-    filter: drop-shadow(0 0 25px rgba(255, 105, 180, 0.8));
-  }
+  font-size: 12rem;
 }
 
 .heart-glow {
-  position: absolute;
-  width: 200px;
-  height: 200px;
-  background: radial-gradient(circle, rgba(255, 105, 180, 0.3) 0%, transparent 70%);
-  border-radius: 50%;
-  animation: glowPulse 4s ease-in-out infinite;
-  z-index: 1;
-}
-
-@keyframes glowPulse {
-  0%, 100% {
-    opacity: 0.5;
-    transform: scale(0.9);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.1);
-  }
-}
-
-/* Family List */
-.family-list-container {
-  margin: 40px 0;
-  padding: 30px;
-  background: linear-gradient(135deg, rgba(218, 165, 32, 0.1) 0%, rgba(196, 30, 58, 0.1) 100%);
-  border-radius: 20px;
-  border: 3px solid var(--christmas-gold);
-  position: relative;
+  width: 250px;
+  height: 250px;
 }
 
 .family-list {
-  font-size: 1.6rem;
-  line-height: 2;
-  color: var(--christmas-blue);
-  text-align: center;
-  margin-bottom: 20px;
+  font-size: 1.8rem;
 }
-
-.family-member {
-  margin: 10px 0;
-  padding: 5px 0;
-  position: relative;
-}
-
-.family-member::before {
-  content: '🎅';
-  position: absolute;
-  left: -40px;
-  opacity: 0.6;
-}
-
-.family-member:nth-child(2)::before { content: '🐔'; }
-.family-member:nth-child(3)::before { content: '👦'; }
-.family-member:nth-child(4)::before { content: '👧'; }
-.family-member:nth-child(5)::before { content: '👩'; }
-.family-member:nth-child(6)::before { content: '👨'; }
 
 .small-heart {
-  font-size: 3rem;
-  text-align: center;
-  margin-top: 10px;
-  animation: smallHeartFloat 3s ease-in-out infinite;
-}
-
-@keyframes smallHeartFloat {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-10px) rotate(10deg);
-  }
-}
-
-/* Author Credits */
-.author-credits {
-  margin: 40px 0 30px;
-  padding: 25px;
-  background: white;
-  border-radius: 15px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-  border: 2px solid var(--christmas-green);
-}
-
-.credit-line {
-  margin: 20px 0;
-  padding: 15px;
-  background: white;
-  border-radius: 10px;
-  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.credit-type {
-  font-size: 1.2rem;
-  color: var(--christmas-green);
-  margin-bottom: 5px;
-  font-weight: 500;
-}
-
-.credit-name {
-  font-family: 'Playfair Display', serif;
-  font-size: 2rem;
-  color: var(--christmas-red);
-  text-align: center;
-}
-
-.christmas-quote {
-  margin-top: 40px;
-  padding: 25px;
-  background: linear-gradient(135deg, rgba(30, 58, 138, 0.1) 0%, rgba(46, 139, 87, 0.1) 100%);
-  border-radius: 15px;
-  text-align: center;
-  border: 2px solid var(--christmas-gold);
-}
-
-.quote-text {
-  font-size: 1.8rem;
-  font-style: italic;
-  color: var(--christmas-blue);
-  margin: 15px 0;
-  line-height: 1.4;
-}
-
-.quote-author {
-  color: #666;
-  font-size: 1.2rem;
-  margin-top: 10px;
-  font-style: italic;
-}
-
-/* Content Pages */
-.content-page-inner {
-  padding: 30px;
-}
-
-.content-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.2rem;
-  color: var(--christmas-green);
-  margin-bottom: 30px;
-  text-align: center;
-  border-bottom: 2px solid var(--christmas-gold);
-  padding-bottom: 15px;
-}
-
-.text-content {
-  font-size: 1.3rem;
-  line-height: 1.8;
-  color: #333;
-  margin-bottom: 30px;
-}
-
-.content-line {
-  margin-bottom: 15px;
-}
-
-.page-decoration {
-  position: absolute;
-  bottom: 30px;
-  right: 30px;
   font-size: 4rem;
-  opacity: 0.8;
-  animation: gentleFloat 4s ease-in-out infinite;
 }
 
-@keyframes gentleFloat {
+/* Bigger Dhruvan page */
+.shine-name {
+  font-size: 5rem;
+}
+
+.dhruvan-age {
+  font-size: 2rem;
+}
+
+.statement-text {
+  font-size: 1.5rem;
+}
+
+.signature-text {
+  font-size: 3rem;
+}
+
+/* Audio Status */
+.audio-status {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 12px 18px;
+  border-radius: 25px;
+  font-size: 1rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  backdrop-filter: blur(10px);
+  border: 2px solid var(--christmas-gold);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+  animation: slideIn 0.5s ease-out;
+}
+
+.audio-status.playing {
+  background: rgba(46, 139, 87, 0.9);
+  animation: musicStatusPulse 2s infinite;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes musicStatusPulse {
   0%, 100% {
-    transform: translateY(0) rotate(0deg);
+    box-shadow: 0 5px 15px rgba(46, 139, 87, 0.5);
   }
   50% {
-    transform: translateY(-10px) rotate(5deg);
+    box-shadow: 0 5px 25px rgba(46, 139, 87, 0.8);
   }
 }
 
-/* Back Cover Page */
-.back-cover-inner {
-  padding: 40px;
-  text-align: center;
+.audio-icon {
+  font-size: 1.5rem;
 }
 
-.closing-headline {
-  font-family: 'Playfair Display', serif;
-  font-size: 2.5rem;
+/* Music instructions */
+.music-hint {
   color: var(--christmas-gold);
-  margin-bottom: 30px;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  font-weight: 500;
+  margin-top: 10px;
+  animation: pulseSoft 2s infinite;
 }
 
-.final-message {
-  font-size: 1.4rem;
-  line-height: 1.6;
-  margin: 40px 0;
-  padding: 20px;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 15px;
-  backdrop-filter: blur(5px);
-}
-
-.contact-details {
-  margin: 30px 0;
-  padding: 15px;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  font-size: 1.2rem;
-}
-
-.copyright-footer {
-  margin-top: 40px;
-  padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  font-size: 1rem;
-  opacity: 0.8;
-}
-
-/* Page Turning Animation */
-.page-turning-animation {
-  position: absolute;
-  width: 50%;
-  height: 100%;
-  right: 50%;
-  top: 0;
-  transform-style: preserve-3d;
-  transform-origin: left center;
-  animation: pageTurn var(--page-turn-duration) var(--transition-smooth) forwards;
-  z-index: 20;
-}
-
-@keyframes pageTurn {
-  0% {
-    transform: rotateY(0deg);
+@keyframes pulseSoft {
+  0%, 100% {
+    opacity: 0.8;
   }
-  100% {
-    transform: rotateY(-180deg);
+  50% {
+    opacity: 1;
   }
 }
 
-.turning-page-front,
-.turning-page-back {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  backface-visibility: hidden;
-  background: var(--paper-cream);
-  padding: 40px;
-  box-shadow: 
-    inset 0 0 20px rgba(0, 0, 0, 0.1),
-    0 5px 15px rgba(0, 0, 0, 0.2);
-}
-
-.turning-page-back {
-  transform: rotateY(180deg);
-}
-
-/* Page Corner for Turning */
-.page-corner {
-  position: absolute;
-  width: 80px;
-  height: 80px;
-  top: 50%;
-  right: -20px;
-  cursor: pointer;
-  z-index: 30;
-  transition: transform 0.3s ease;
-}
-
-.page-corner:hover {
-  transform: translateX(5px);
-}
-
-.corner-fold {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  background: var(--paper-cream);
-  border: 2px solid rgba(139, 69, 19, 0.3);
-  border-radius: 0 0 0 10px;
-  transform: rotate(45deg);
-  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
-}
-
-.corner-hint {
-  position: absolute;
-  top: 50%;
+/* Audio permission help */
+.audio-permission-help {
+  position: fixed;
+  bottom: 120px;
   left: 50%;
-  transform: translate(-50%, -50%) rotate(-45deg);
-  color: var(--christmas-red);
-  font-weight: bold;
-  font-size: 0.9rem;
-  white-space: nowrap;
+  transform: translateX(-50%);
+  background: rgba(196, 30, 58, 0.95);
+  color: white;
+  padding: 20px 30px;
+  border-radius: 20px;
+  text-align: center;
+  max-width: 450px;
+  z-index: 1000;
+  backdrop-filter: blur(10px);
+  border: 3px solid var(--christmas-gold);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  animation: slideUp 0.5s ease-out;
 }
 
-/* Controls */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.audio-permission-help h4 {
+  margin-bottom: 15px;
+  color: var(--christmas-gold);
+  font-size: 1.3rem;
+}
+
+.audio-permission-help p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+
+.audio-permission-help small {
+  opacity: 0.9;
+  font-size: 0.9rem;
+}
+
+/* Make controls more prominent */
 .controls {
   position: absolute;
-  bottom: 80px;
+  bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -718,576 +223,215 @@ body {
   gap: 20px;
   align-items: center;
   z-index: 100;
+  width: 95%;
+  max-width: 900px;
 }
 
 .page-controls {
-  display: flex;
-  gap: 30px;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  padding: 15px 25px;
-  border-radius: 25px;
-  border: 2px solid var(--christmas-gold);
+  padding: 20px 30px;
 }
 
 .page-btn {
-  background: var(--christmas-red);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 20px;
-  font-family: 'Georgia', serif;
-  font-size: 1.1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  min-width: 120px;
-}
-
-.page-btn:hover:not(.disabled) {
-  background: var(--christmas-green);
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-}
-
-.page-btn.disabled {
-  background: #666;
-  cursor: not-allowed;
-  opacity: 0.5;
+  padding: 15px 30px;
+  font-size: 1.3rem;
+  min-width: 140px;
+  border-radius: 25px;
 }
 
 .page-indicator {
-  font-family: 'Playfair Display', serif;
-  font-size: 1.5rem;
-  color: var(--christmas-gold);
-  min-width: 80px;
-  text-align: center;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  font-size: 1.8rem;
+  min-width: 100px;
 }
 
 .current {
-  font-size: 2rem;
-  font-weight: bold;
-}
-
-.separator {
-  margin: 0 5px;
-  opacity: 0.5;
+  font-size: 2.2rem;
 }
 
 .action-controls {
-  display: flex;
-  gap: 15px;
+  gap: 20px;
 }
 
 .action-btn {
-  background: var(--christmas-blue);
-  color: white;
-  border: none;
-  padding: 12px 20px;
-  border-radius: 20px;
-  font-family: 'Georgia', serif;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 140px;
-  justify-content: center;
+  padding: 15px 25px;
+  font-size: 1.2rem;
+  min-width: 160px;
+  border-radius: 25px;
 }
 
-.action-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+.btn-icon {
+  font-size: 1.5rem;
+}
+
+/* Enhanced music button */
+.music-btn {
+  background: var(--christmas-red);
+  position: relative;
+  overflow: hidden;
 }
 
 .music-btn.playing {
   background: var(--christmas-green);
-  animation: musicPulse 1s infinite;
+  animation: musicButtonGlow 1s infinite alternate;
 }
 
-@keyframes musicPulse {
-  0%, 100% {
-    box-shadow: 0 0 10px var(--christmas-green);
+@keyframes musicButtonGlow {
+  from {
+    box-shadow: 0 5px 15px rgba(46, 139, 87, 0.5);
   }
-  50% {
-    box-shadow: 0 0 20px var(--christmas-green);
+  to {
+    box-shadow: 0 5px 25px rgba(46, 139, 87, 0.8), 0 0 20px rgba(46, 139, 87, 0.6);
   }
 }
 
+.music-btn.playing::after {
+  content: '🎶';
+  position: absolute;
+  right: 10px;
+  animation: noteBounce 0.5s infinite alternate;
+}
+
+@keyframes noteBounce {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-5px);
+  }
+}
+
+/* Snow button enhancement */
 .snow-btn.active {
   background: #4682b4;
+  position: relative;
 }
 
-.print-btn {
-  background: var(--christmas-gold);
-  color: #333;
-}
-
-.btn-icon {
-  font-size: 1.3rem;
-}
-
-.btn-text {
-  font-weight: 500;
-}
-
-/* Instructions */
-.instructions {
+.snow-btn.active::after {
+  content: '❄️❄️';
   position: absolute;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-  color: white;
-  font-size: 1.1rem;
-  opacity: 0.9;
-  z-index: 100;
+  right: 10px;
+  opacity: 0.7;
 }
 
-.open-instructions p,
-.reading-instructions p {
-  background: rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(5px);
-  padding: 10px 20px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-kbd {
-  background: var(--christmas-red);
-  color: white;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-family: monospace;
-  margin: 0 2px;
-  font-size: 0.9em;
-}
-
-/* Ambient Effects */
-.ambient-light {
-  position: fixed;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle at center, rgba(218, 165, 32, 0.1) 0%, transparent 50%);
-  pointer-events: none;
-  z-index: -1;
-}
-
-.book-shadow {
-  position: absolute;
-  bottom: 20%;
-  left: 50%;
-  transform: translateX(-50%) rotateX(60deg);
-  width: 650px;
-  height: 50px;
-  background: rgba(0, 0, 0, 0.3);
-  border-radius: 50%;
-  filter: blur(10px);
-  z-index: 5;
-}
-
-/* Responsive Design */
-@media (max-width: 1024px) {
+/* Responsive adjustments for big book */
+@media (max-width: 1200px) {
   .book-container {
-    width: 500px;
-    height: 375px;
-  }
-  
-  .bookshelf {
     width: 600px;
+    height: 80vh;
+    min-height: 600px;
+    max-height: 750px;
   }
   
   .book-title {
-    font-size: 2.2rem;
+    font-size: 2.8rem;
   }
   
   .book-year {
-    font-size: 3rem;
+    font-size: 4rem;
   }
 }
 
 @media (max-width: 768px) {
   .book-container {
-    width: 400px;
-    height: 300px;
+    width: 450px;
+    height: 75vh;
+    min-height: 500px;
+    max-height: 650px;
     transform-origin: center center;
   }
   
   .book-container.open {
-    transform: rotateY(-60deg) scale(0.8) translateX(50px);
+    transform: rotateY(-60deg) scale(0.9) translateX(50px);
   }
   
-  .bookshelf {
-    width: 500px;
+  .left-page,
+  .right-page {
+    padding: 30px;
   }
   
-  .main-headline {
-    font-size: 1.8rem;
+  .family-header {
+    font-size: 3rem;
   }
   
-  .content-title {
-    font-size: 1.6rem;
+  .big-shine-heart {
+    font-size: 8rem;
   }
   
-  .text-content {
-    font-size: 1.1rem;
+  .shine-name {
+    font-size: 3.5rem;
+  }
+  
+  .controls {
+    bottom: 20px;
+    gap: 15px;
   }
   
   .page-controls {
-    flex-direction: column;
-    gap: 10px;
+    padding: 15px 20px;
   }
   
   .action-controls {
     flex-direction: column;
     align-items: center;
   }
-  
-  .action-btn {
-    width: 200px;
-  }
 }
 
 @media (max-width: 480px) {
   .book-container {
-    width: 300px;
-    height: 225px;
+    width: 320px;
+    height: 70vh;
+    min-height: 400px;
+    max-height: 550px;
     transform-origin: center center;
   }
   
   .book-container.open {
-    transform: rotateY(-60deg) scale(0.6) translateX(80px);
-  }
-  
-  .bookshelf {
-    width: 350px;
+    transform: rotateY(-60deg) scale(0.75) translateX(60px);
   }
   
   .book-title {
-    font-size: 1.6rem;
-  }
-  
-  .book-year {
     font-size: 2.2rem;
   }
   
-  .main-headline {
-    font-size: 1.4rem;
-  }
-  
-  .credit-name {
-    font-size: 1.5rem;
-  }
-  
-  .page-controls {
-    padding: 10px 15px;
-  }
-  
-  .page-btn {
-    padding: 8px 16px;
-    font-size: 0.9rem;
-    min-width: 100px;
-  }
-  
-  .instructions {
-    font-size: 0.9rem;
-    padding: 0 10px;
-  }
-}
-
-/* Dhruvan's Page */
-.dhruvan-page-content {
-  padding: 40px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100%;
-}
-
-.dhruvan-photo-container {
-  margin-bottom: 30px;
-  width: 100%;
-  max-width: 500px;
-}
-
-.photo-frame {
-  background: white;
-  border: 15px solid var(--christmas-gold);
-  border-radius: 20px;
-  padding: 30px;
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
-  position: relative;
-  overflow: hidden;
-}
-
-.photo-frame::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  bottom: 10px;
-  border: 3px solid var(--christmas-red);
-  border-radius: 10px;
-  pointer-events: none;
-}
-
-.photo-placeholder {
-  background: linear-gradient(135deg, rgba(196, 30, 58, 0.1) 0%, rgba(30, 58, 138, 0.1) 100%);
-  padding: 40px;
-  border-radius: 10px;
-  text-align: center;
-  min-height: 300px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-}
-
-.photo-icon {
-  font-size: 5rem;
-  margin-bottom: 20px;
-  color: var(--christmas-blue);
-}
-
-.photo-label {
-  font-family: 'Courier New', monospace;
-  font-size: 0.9rem;
-  color: #666;
-  margin-bottom: 10px;
-  word-break: break-all;
-  background: white;
-  padding: 5px 10px;
-  border-radius: 5px;
-  border: 1px solid #ddd;
-}
-
-.photo-instruction {
-  color: var(--christmas-green);
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin-top: 10px;
-}
-
-.photo-caption {
-  text-align: center;
-  color: #666;
-  font-style: italic;
-  margin-top: 10px;
-  font-size: 0.9rem;
-}
-
-/* Dhruvan's Name in Shine Letters */
-.dhruvan-name-container {
-  margin: 30px 0;
-  text-align: center;
-}
-
-.shine-name {
-  font-family: 'Brush Script MT', cursive;
-  font-size: 4.5rem;
-  color: var(--christmas-gold);
-  margin-bottom: 10px;
-  text-shadow: 
-    2px 2px 4px rgba(0, 0, 0, 0.3),
-    0 0 20px rgba(255, 215, 0, 0.5);
-  animation: nameShine 3s ease-in-out infinite alternate;
-  position: relative;
-  display: inline-block;
-  padding: 0 20px;
-}
-
-@keyframes nameShine {
-  0% {
-    text-shadow: 
-      2px 2px 4px rgba(0, 0, 0, 0.3),
-      0 0 10px rgba(255, 215, 0, 0.3);
-    transform: scale(1);
-  }
-  100% {
-    text-shadow: 
-      3px 3px 6px rgba(0, 0, 0, 0.4),
-      0 0 30px rgba(255, 215, 0, 0.8),
-      0 0 40px rgba(255, 215, 0, 0.6);
-    transform: scale(1.05);
-  }
-}
-
-.shine-name::before,
-.shine-name::after {
-  content: '✨';
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 2rem;
-  animation: twinkle 2s infinite;
-}
-
-.shine-name::before {
-  left: -10px;
-}
-
-.shine-name::after {
-  right: -10px;
-}
-
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.5;
-    transform: translateY(-50%) scale(1);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(-50%) scale(1.2);
-  }
-}
-
-.dhruvan-age {
-  font-size: 1.8rem;
-  color: var(--christmas-red);
-  font-weight: 500;
-  position: relative;
-  display: inline-block;
-  padding: 5px 15px;
-  background: rgba(218, 165, 32, 0.1);
-  border-radius: 10px;
-  margin-top: 5px;
-}
-
-/* Dhruvan's Statement */
-.dhruvan-statement {
-  margin: 30px 0;
-  padding: 30px;
-  background: linear-gradient(135deg, rgba(255, 228, 225, 0.9) 0%, rgba(255, 240, 245, 0.9) 100%);
-  border-radius: 20px;
-  border: 3px solid var(--christmas-red);
-  max-width: 600px;
-  position: relative;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
-}
-
-.dhruvan-statement::before {
-  content: '💬';
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 2.5rem;
-  background: white;
-  padding: 5px 15px;
-  border-radius: 50%;
-  border: 3px solid var(--christmas-red);
-}
-
-.statement-text {
-  font-size: 1.4rem;
-  line-height: 1.6;
-  color: #333;
-}
-
-.sentence {
-  margin-bottom: 15px;
-  padding-left: 20px;
-  position: relative;
-}
-
-.sentence::before {
-  content: '🎯';
-  position: absolute;
-  left: -10px;
-  opacity: 0.6;
-}
-
-.sentence:nth-child(1)::before { content: '👦'; }
-.sentence:nth-child(2)::before { content: '😴'; }
-.sentence:nth-child(3)::before { content: '😔'; }
-.sentence:nth-child(4)::before { content: '🎄'; }
-.sentence:nth-child(5)::before { content: '🍬'; }
-
-/* Signature */
-.dhruvan-signature {
-  margin-top: 40px;
-  text-align: center;
-  position: relative;
-}
-
-.signature-line {
-  width: 200px;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, var(--christmas-gold), transparent);
-  margin: 0 auto 10px;
-}
-
-.signature-text {
-  font-family: 'Brush Script MT', cursive;
-  font-size: 2.5rem;
-  color: var(--christmas-green);
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
-  animation: signatureFloat 4s ease-in-out infinite;
-}
-
-@keyframes signatureFloat {
-  0%, 100% {
-    transform: translateY(0) rotate(0deg);
-  }
-  25% {
-    transform: translateY(-5px) rotate(2deg);
-  }
-  75% {
-    transform: translateY(5px) rotate(-2deg);
-  }
-}
-
-/* Responsive adjustments for Dhruvan page */
-@media (max-width: 768px) {
-  .shine-name {
-    font-size: 3.5rem;
-  }
-  
-  .dhruvan-statement {
-    padding: 20px;
-  }
-  
-  .statement-text {
-    font-size: 1.2rem;
-  }
-  
-  .photo-placeholder {
-    min-height: 200px;
-    padding: 20px;
-  }
-  
-  .photo-icon {
+  .book-year {
     font-size: 3rem;
   }
-}
-
-@media (max-width: 480px) {
+  
+  .family-header {
+    font-size: 2.5rem;
+  }
+  
+  .big-shine-heart {
+    font-size: 6rem;
+  }
+  
   .shine-name {
     font-size: 2.8rem;
   }
   
-  .dhruvan-age {
-    font-size: 1.4rem;
+  .audio-status {
+    top: 10px;
+    right: 10px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
   }
   
-  .dhruvan-statement {
-    padding: 15px;
+  .controls {
+    bottom: 15px;
   }
   
-  .statement-text {
+  .page-btn {
+    padding: 10px 20px;
     font-size: 1.1rem;
+    min-width: 120px;
   }
   
-  .signature-text {
-    font-size: 2rem;
+  .action-btn {
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    min-width: 140px;
   }
 }
+
 /* Print Styles */
 @media print {
   .snow-background,
@@ -1296,7 +440,8 @@ kbd {
   .ambient-light,
   .book-shadow,
   .page-corner,
-  .bookshelf {
+  .bookshelf,
+  .audio-status {
     display: none;
   }
   
@@ -1309,6 +454,8 @@ kbd {
     transform: none !important;
     width: 100%;
     height: auto;
+    min-height: auto;
+    max-height: none;
   }
   
   .open-book {
