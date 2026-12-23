@@ -3,11 +3,10 @@ import './App.css';
 
 function App() {
   const [currentPage, setCurrentPage] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true); // Changed to true for default ON
+  const [isPlaying, setIsPlaying] = useState(true);
   const [showSnow, setShowSnow] = useState(true);
-  const [isTurning, setIsTurning] = useState(false);
-  const [bookState, setBookState] = useState('closed');
-  const [audioContextStarted, setAudioContextStarted] = useState(false);
+  const [isTurningPage, setIsTurningPage] = useState(false);
+  const [isBookOpen, setIsBookOpen] = useState(false);
   const audioRef = useRef(null);
   
   const totalPages = 7;
@@ -32,9 +31,7 @@ function App() {
 • Sivakumar (my dad)`,
       smallHeart: '💕',
       interviewedBy: 'Interviewed by Lakhshi Sivakumar',
-      writtenBy: 'Written by Lakhshi Sivakumar',
-      quote: 'Christmas is not a date, but a state of heart.',
-      author: 'Mary Ellen Chase'
+      writtenBy: 'Written by Lakhshi Sivakumar'
     },
     {
       type: 'dhruvan',
@@ -98,71 +95,54 @@ The Sivakumar Family`,
   ];
 
   const openBook = () => {
-    if (bookState === 'closed') {
-      setBookState('opening');
-      setTimeout(() => {
-        setBookState('open');
-        setCurrentPage(1); // Open to first page after cover
-        
-        // Start music when book opens
-        startMusic();
-      }, 1000);
-    }
-  };
-
-  const startMusic = () => {
-    if (!audioRef.current) {
-      // Christmas music - using a reliable source
-      audioRef.current = new Audio('https://assets.mixkit.co/music/preview/mixkit-jingle-bells-311.mp3');
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.5;
-      audioRef.current.preload = 'auto';
+    if (!isBookOpen) {
+      setIsBookOpen(true);
+      setCurrentPage(1);
       
-      // Create audio context for better browser compatibility
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (AudioContext) {
-        const audioContext = new AudioContext();
-        const source = audioContext.createMediaElementSource(audioRef.current);
-        source.connect(audioContext.destination);
+      // Start music
+      if (!audioRef.current) {
+        audioRef.current = new Audio('https://assets.mixkit.co/music/preview/mixkit-jingle-bells-311.mp3');
+        audioRef.current.loop = true;
+        audioRef.current.volume = 0.5;
+        
+        // Try to play
+        audioRef.current.play().then(() => {
+          setIsPlaying(true);
+        }).catch(() => {
+          // If auto-play is blocked, wait for user interaction
+          console.log('Auto-play blocked, will play on button click');
+        });
       }
-    }
-    
-    // Try to play with user interaction context
-    const playPromise = audioRef.current.play();
-    
-    if (playPromise !== undefined) {
-      playPromise.then(() => {
-        setIsPlaying(true);
-        console.log('Music started automatically');
-      }).catch(error => {
-        console.log('Auto-play prevented:', error);
-        // Show instruction for user interaction
-        showAudioInstructions();
-      });
+    } else {
+      handleNextPage();
     }
   };
 
-  const showAudioInstructions = () => {
-    const instruction = document.createElement('div');
-    instruction.className = 'audio-permission-help';
-    instruction.innerHTML = `
-      <h4>🎵 Enable Christmas Music</h4>
-      <p>Click the music button below to start Jingle Bells!</p>
-      <p><small>Some browsers require user interaction first</small></p>
-    `;
-    document.body.appendChild(instruction);
-    
-    setTimeout(() => {
-      if (document.body.contains(instruction)) {
-        document.body.removeChild(instruction);
-      }
-    }, 5000);
+  const handleNextPage = () => {
+    if (currentPage < totalPages && !isTurningPage && isBookOpen) {
+      setIsTurningPage(true);
+      setTimeout(() => {
+        setCurrentPage(prev => prev + 1);
+        setTimeout(() => setIsTurningPage(false), 300);
+      }, 300);
+    }
+  };
+
+  const handlePrevPage = () => {
+    if (currentPage > 1 && !isTurningPage && isBookOpen) {
+      setIsTurningPage(true);
+      setTimeout(() => {
+        setCurrentPage(prev => prev - 1);
+        setTimeout(() => setIsTurningPage(false), 300);
+      }, 300);
+    }
   };
 
   const toggleMusic = () => {
     if (!audioRef.current) {
-      startMusic();
-      return;
+      audioRef.current = new Audio('https://assets.mixkit.co/music/preview/mixkit-jingle-bells-311.mp3');
+      audioRef.current.loop = true;
+      audioRef.current.volume = 0.5;
     }
     
     if (isPlaying) {
@@ -171,33 +151,8 @@ The Sivakumar Family`,
     } else {
       audioRef.current.play().then(() => {
         setIsPlaying(true);
-      }).catch(error => {
-        console.log('Play failed:', error);
-        // Create visible play button
-        const playBtn = document.createElement('button');
-        playBtn.textContent = '🎵 Click to Play Christmas Music';
-        playBtn.style.cssText = `
-          position: fixed;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          padding: 20px 30px;
-          font-size: 1.2rem;
-          background: var(--christmas-red);
-          color: white;
-          border: none;
-          border-radius: 20px;
-          cursor: pointer;
-          z-index: 9999;
-          box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-        `;
-        playBtn.onclick = () => {
-          audioRef.current.play().then(() => {
-            setIsPlaying(true);
-            document.body.removeChild(playBtn);
-          });
-        };
-        document.body.appendChild(playBtn);
+      }).catch(() => {
+        alert('Click the music button again to start Christmas music!');
       });
     }
   };
@@ -206,28 +161,7 @@ The Sivakumar Family`,
     setShowSnow(!showSnow);
   };
 
-  const turnPage = (direction) => {
-    if (isTurning || bookState !== 'open') return;
-    
-    setIsTurning(true);
-    
-    if (direction === 'next' && currentPage < totalPages) {
-      setTimeout(() => {
-        setCurrentPage(prev => prev + 1);
-        setTimeout(() => setIsTurning(false), 500);
-      }, 500);
-    } else if (direction === 'prev' && currentPage > 1) {
-      setTimeout(() => {
-        setCurrentPage(prev => prev - 1);
-        setTimeout(() => setIsTurning(false), 500);
-      }, 500);
-    } else {
-      setIsTurning(false);
-    }
-  };
-
-  // Render functions remain the same as before
-  const renderPageContent = (page) => {
+  const renderPage = (page) => {
     switch(page.type) {
       case 'cover':
         return (
@@ -237,7 +171,7 @@ The Sivakumar Family`,
               <div className="book-year">{page.year}</div>
               <div className="book-subtitle">{page.subtitle}</div>
               <div className="cover-ornament">{page.ornament}</div>
-              {bookState === 'closed' && (
+              {!isBookOpen && (
                 <div className="open-prompt">Click to Open Book</div>
               )}
             </div>
@@ -247,13 +181,11 @@ The Sivakumar Family`,
       case 'family':
         return (
           <div className="page-content">
-            <div className="family-page-content">
+            <div className="header-page-content">
               <h1 className="family-header">{page.headerText}</h1>
               
               <div className="big-heart-container">
-                <div className="big-shine-heart">
-                  {page.heartIcon}
-                </div>
+                <div className="big-shine-heart">{page.heartIcon}</div>
                 <div className="heart-glow"></div>
               </div>
               
@@ -279,8 +211,8 @@ The Sivakumar Family`,
               </div>
               
               <div className="christmas-quote">
-                <div className="quote-text">"{page.quote}"</div>
-                <div className="quote-author">— {page.author}</div>
+                <div className="quote-text">"Christmas is not a date, but a state of heart."</div>
+                <div className="quote-author">— Mary Ellen Chase</div>
               </div>
             </div>
           </div>
@@ -371,19 +303,21 @@ The Sivakumar Family`,
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === ' ' || e.key === 'Enter') {
-        if (bookState === 'closed') {
+        if (!isBookOpen) {
           openBook();
+        } else {
+          handleNextPage();
         }
       } else if (e.key === 'ArrowRight') {
-        turnPage('next');
+        handleNextPage();
       } else if (e.key === 'ArrowLeft') {
-        turnPage('prev');
+        handlePrevPage();
       }
     };
     
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [bookState, currentPage, isTurning]);
+  }, [isBookOpen, currentPage, isTurningPage]);
 
   useEffect(() => {
     return () => {
@@ -393,19 +327,8 @@ The Sivakumar Family`,
     };
   }, []);
 
-  // Audio status indicator
-  const AudioStatus = () => (
-    <div className={`audio-status ${isPlaying ? 'playing' : ''}`}>
-      <span className="audio-icon">{isPlaying ? '🔊' : '🔇'}</span>
-      <span>{isPlaying ? 'Jingle Bells Playing' : 'Music Paused'}</span>
-    </div>
-  );
-
   return (
     <div className="app">
-      {/* Audio Status */}
-      {bookState === 'open' && <AudioStatus />}
-
       {/* Snow Background */}
       {showSnow && (
         <div className="snow-background">
@@ -433,142 +356,122 @@ The Sivakumar Family`,
       {/* The Book */}
       <div className="book-environment">
         <div 
-          className={`book-container ${bookState} ${isTurning ? 'turning' : ''}`}
-          onClick={bookState === 'closed' ? openBook : undefined}
+          className={`book-container ${isBookOpen ? 'open' : 'closed'} ${isTurningPage ? 'turning' : ''}`}
+          onClick={openBook}
         >
           {/* Book Spine */}
           <div className="book-spine">
             <div className="spine-text">Christmas 2026</div>
-            <div className="spine-decor">🎄</div>
+            <div className="spine-decoration">🎄</div>
           </div>
           
-          {/* Book Covers */}
-          <div className="book-covers">
-            <div className="front-cover">
-              {bookState === 'closed' && renderPageContent(pages[0])}
+          {/* Book Cover - Front */}
+          <div className="book-cover">
+            <div className="cover-front">
+              {!isBookOpen && renderPage(pages[0])}
             </div>
-            <div className="back-cover"></div>
-          </div>
-          
-          {/* Pages when book is open */}
-          {bookState === 'open' && (
-            <div className="open-book">
-              {/* Left Page (previous page) */}
-              <div className="left-page">
-                {currentPage > 0 && renderPageContent(pages[currentPage - 1])}
+            
+            {/* Book Pages Container */}
+            <div className="pages-container">
+              {/* Current Page */}
+              <div className="current-page">
+                {isBookOpen && currentPage > 0 && renderPage(pages[currentPage])}
               </div>
               
-              {/* Right Page (current page) */}
-              <div className="right-page">
-                {renderPageContent(pages[currentPage])}
-              </div>
-              
-              {/* Page Turning Animation */}
-              {isTurning && currentPage < totalPages && (
-                <div className="page-turning-animation">
-                  <div className="turning-page-front">
-                    {renderPageContent(pages[currentPage])}
-                  </div>
-                  <div className="turning-page-back">
-                    {currentPage + 1 <= totalPages && renderPageContent(pages[currentPage + 1])}
-                  </div>
-                </div>
-              )}
-              
-              {/* Page Corner for turning */}
+              {/* Page Corner for Turning */}
               <div 
-                className="page-corner"
+                className={`page-corner ${isBookOpen ? 'visible' : ''}`}
                 onClick={(e) => {
                   e.stopPropagation();
-                  turnPage('next');
+                  handleNextPage();
                 }}
               >
                 <div className="corner-fold"></div>
-                <div className="corner-hint">Turn →</div>
+                <div className="corner-text">Turn →</div>
               </div>
             </div>
-          )}
+            
+            {/* Book Cover - Back */}
+            <div className="cover-back"></div>
+          </div>
         </div>
       </div>
 
-      {/* Controls */}
-      <div className="controls">
-        {bookState === 'open' && (
-          <>
-            <div className="page-controls">
-              <button 
-                className={`page-btn prev-btn ${currentPage <= 1 || isTurning ? 'disabled' : ''}`}
-                onClick={() => turnPage('prev')}
-                disabled={currentPage <= 1 || isTurning}
-              >
-                ← Previous
-              </button>
-              
-              <div className="page-indicator">
-                <span className="current">{currentPage}</span>
-                <span className="separator">/</span>
-                <span className="total">{totalPages}</span>
-              </div>
-              
-              <button 
-                className={`page-btn next-btn ${currentPage >= totalPages || isTurning ? 'disabled' : ''}`}
-                onClick={() => turnPage('next')}
-                disabled={currentPage >= totalPages || isTurning}
-              >
-                Next →
-              </button>
+      {/* Controls - Only show when book is open */}
+      {isBookOpen && (
+        <>
+          <div className="navigation-controls">
+            <button 
+              className={`nav-button prev ${currentPage <= 1 ? 'disabled' : ''}`}
+              onClick={handlePrevPage}
+              disabled={currentPage <= 1 || isTurningPage}
+            >
+              ← Previous Page
+            </button>
+            
+            <div className="page-counter">
+              <span className="current">{currentPage}</span>
+              <span className="separator">/</span>
+              <span className="total">{totalPages}</span>
             </div>
             
-            <div className="action-controls">
-              <button 
-                className={`action-btn music-btn ${isPlaying ? 'playing' : ''}`}
-                onClick={toggleMusic}
-              >
-                <span className="btn-icon">{isPlaying ? '🔊' : '🔇'}</span>
-                <span className="btn-text">{isPlaying ? 'Music ON' : 'Music OFF'}</span>
-              </button>
-              
-              <button 
-                className={`action-btn snow-btn ${showSnow ? 'active' : ''}`}
-                onClick={toggleSnow}
-              >
-                <span className="btn-icon">❄️</span>
-                <span className="btn-text">{showSnow ? 'Snow ON' : 'Snow OFF'}</span>
-              </button>
-              
-              <button 
-                className="action-btn print-btn"
-                onClick={() => window.print()}
-              >
-                <span className="btn-icon">🖨️</span>
-                <span className="btn-text">Print</span>
-              </button>
-            </div>
-          </>
-        )}
-      </div>
+            <button 
+              className={`nav-button next ${currentPage >= totalPages ? 'disabled' : ''}`}
+              onClick={handleNextPage}
+              disabled={currentPage >= totalPages || isTurningPage}
+            >
+              Next Page →
+            </button>
+          </div>
+
+          <div className="action-controls">
+            <button 
+              className={`action-btn music ${isPlaying ? 'playing' : ''}`}
+              onClick={toggleMusic}
+            >
+              <span className="btn-icon">🎵</span>
+              <span className="btn-text">{isPlaying ? 'Music On' : 'Music Off'}</span>
+            </button>
+            
+            <button 
+              className={`action-btn snow ${showSnow ? 'active' : ''}`}
+              onClick={toggleSnow}
+            >
+              <span className="btn-icon">❄️</span>
+              <span className="btn-text">{showSnow ? 'Snow On' : 'Snow Off'}</span>
+            </button>
+            
+            <button 
+              className="action-btn print"
+              onClick={() => window.print()}
+            >
+              <span className="btn-icon">🖨️</span>
+              <span className="btn-text">Print</span>
+            </button>
+          </div>
+        </>
+      )}
 
       {/* Instructions */}
-      <div className="instructions">
-        {bookState === 'closed' ? (
-          <div className="open-instructions">
-            <p>📖 <strong>Click the book</strong> or press <kbd>Space</kbd> to open</p>
-            <p className="music-hint">🎵 Christmas music will play automatically</p>
+      <div className="user-instructions">
+        {!isBookOpen ? (
+          <div className="open-instruction">
+            <p className="instruction-text">📖 <strong>Click the book</strong> or press <kbd>Space</kbd> to open</p>
           </div>
         ) : (
-          <div className="reading-instructions">
-            <p>
-              <kbd>←</kbd> <kbd>→</kbd> Arrow keys to turn pages • 
-              Click the <strong>page corner</strong> to turn • 
-              <kbd>Space</kbd> to continue
+          <div className="reading-instruction">
+            <p className="instruction-text">
+              <kbd>←</kbd> <kbd>→</kbd> to navigate • <kbd>Space</kbd> to turn page • Click corner to turn
             </p>
           </div>
         )}
       </div>
 
-      {/* Ambient Lighting */}
-      <div className="ambient-light"></div>
-      <div className="book-shadow"></div>
+      {/* Ambient Elements */}
+      <div className="ambient-elements">
+        <div className="shelf"></div>
+        <div className="shadow"></div>
+      </div>
     </div>
   );
 }
