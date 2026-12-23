@@ -5,4 +5,8 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   plugins: [react()],
   base: '/', // For Cloudflare Pages
+  build: {
+    minify: false, // Disable minification for debugging
+    cssMinify: false, // Disable CSS minification
+  }
 })
